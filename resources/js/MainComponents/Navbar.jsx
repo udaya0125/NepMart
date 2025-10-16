@@ -17,7 +17,7 @@ const Navbar = () => {
     return (
         <>
             <div
-                className={`fixed top-0 left-0 right-0 z-40 w-full flex justify-between items-center py-8 px-10 transition-all duration-300 ${
+                className={`fixed top-0 left-0 right-0 z-40  w-full flex justify-between items-center py-8 px-10 transition-all duration-300 ${
                     isScrolled ? "bg-white shadow-lg" : "bg-transparent"
                 }`}
             >
