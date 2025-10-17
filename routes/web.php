@@ -37,4 +37,35 @@ Route::get('/products',function(){
 Route::get('/category',function(){
     return Inertia::render('MainPages/Categories');
 });
+
+Route::get('/gallery',function(){
+    return Inertia::render('MainPages/GalleryPage');
+});
+
+Route::get('/contact-us',function(){
+    return Inertia::render('MainPages/ContactUs');
+});
+
+Route::get('/privacy-policy',function(){
+    return Inertia::render('MainPages/PrivacyPolicy');
+});
+
+Route::get('/blog',function(){
+    return Inertia::render('MainPages/BlogPage');
+});
+
+Route::get('/blog-details',function(){
+    return Inertia::render('DetailsPage/BlogDetails');
+});
+
+
+Route::get('/cart',function(){
+    return Inertia::render('ShoppingPages/CardPage');
+});
+
+
+Route::get('/check-out',function(){
+    return Inertia::render('ShoppingPages/CheckOutPage');
+});
+
 require __DIR__.'/auth.php';

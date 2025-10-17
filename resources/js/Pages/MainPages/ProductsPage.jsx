@@ -1,6 +1,6 @@
-import Footer from "@/MainComponents/Footer";
-import Navbar from "@/MainComponents/Navbar";
-import ProductDetails from "@/MainComponents/ProductDetails";
+import Footer from "@/ContentWrapper/Footer";
+import Navbar from "@/ContentWrapper/Navbar";
+import ProductDetails from "@/Pages/DetailsPage/ProductDetails";
 import React from "react";
 
 const ProductsPage = () => {

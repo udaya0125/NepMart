@@ -7,9 +7,9 @@ import {
     Eye,
     ExternalLink,
 } from "lucide-react";
-import Navbar from "@/MainComponents/Navbar";
 import productsData from "../../../JsonData/Products.json";
 import ProductsPopup from "@/MainComponents/ProductsPopup";
+import Navbar from "@/ContentWrapper/Navbar";
 
 const Categories = () => {
     const [showFilters, setShowFilters] = useState(true);

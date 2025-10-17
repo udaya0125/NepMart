@@ -16,7 +16,6 @@ const PopularProducts = () => {
     const [showDetails, setShowDetails] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState(null);
 
-    // Safely access products with fallback
     const products = productsData?.products || {};
     const activeProducts = products[activeTab] || [];
 
