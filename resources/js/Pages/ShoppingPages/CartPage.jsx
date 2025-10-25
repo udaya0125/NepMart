@@ -3,7 +3,7 @@ import { Heart, Trash2, Plus, Minus } from "lucide-react";
 import Footer from "@/ContentWrapper/Footer";
 import Navbar from "@/ContentWrapper/Navbar";
 
-const CardPage = () => {
+const CartPage = () => {
     const [items, setItems] = useState([
         {
             id: 1,
@@ -278,4 +278,4 @@ const CardPage = () => {
     );
 };
 
-export default CardPage;
+export default CartPage;

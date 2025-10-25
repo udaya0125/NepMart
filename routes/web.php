@@ -30,7 +30,7 @@ Route::get('/',function(){
     return Inertia::render('HomePages/Home');
 });
 
-Route::get('/products',function(){
+Route::get('/products/{slug}',function(){
     return Inertia::render('MainPages/ProductsPage');
 });
 
@@ -54,7 +54,7 @@ Route::get('/blog',function(){
     return Inertia::render('MainPages/BlogPage');
 });
 
-Route::get('/blog-details',function(){
+Route::get('/blog-details/{slug}',function(){
     return Inertia::render('DetailsPage/BlogDetails');
 });
 

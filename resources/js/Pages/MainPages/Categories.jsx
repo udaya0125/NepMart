@@ -10,6 +10,7 @@ import {
 import productsData from "../../../JsonData/Products.json";
 import ProductsPopup from "@/MainComponents/ProductsPopup";
 import Navbar from "@/ContentWrapper/Navbar";
+import { Link } from "@inertiajs/react";
 
 const Categories = () => {
     const [showFilters, setShowFilters] = useState(true);
@@ -19,14 +20,12 @@ const Categories = () => {
         new: false,
         sale: false,
         outerwear: [],
-        season: [],
         priceRange: [20, 380],
         sizes: [],
     });
 
     const [expandedSections, setExpandedSections] = useState({
         outerwear: true,
-        season: true,
         price: true,
         size: true,
     });
@@ -36,33 +35,30 @@ const Categories = () => {
 
     const sizes = [92, 102, 104, 106, 108, 110, 112, 116];
 
-    // Flatten all products from all categories into a single array
+    // Flatten all products from all categories
     const allProducts = useMemo(() => {
         return Object.values(productsData.products).flat();
-    }, [productsData]);
+    }, []);
 
-    // Filter products based on active filters
+    // Get unique categories
+    const categories = useMemo(() => {
+        return [...new Set(allProducts.map((p) => p.category))];
+    }, [allProducts]);
+
+    // Filter products
     const filteredProducts = useMemo(() => {
         return allProducts.filter((product) => {
-            // New filter - using isNew property from your data
+            // New filter
             if (filters.new && !product.isNew) return false;
 
-            // Sale filter - using discount property from your data
+            // Sale filter
             if (filters.sale && !product.discount) return false;
 
-            // Outerwear filter (using category from your data)
+            // Category filter
             if (
                 filters.outerwear.length > 0 &&
                 !filters.outerwear.includes(product.category)
             ) {
-                return false;
-            }
-
-            // Season filter - your data doesn't have season property, so we'll skip this for now
-            // You can add season data to your products or remove this filter
-            if (filters.season.length > 0) {
-                // Since your products don't have season data, this will filter out all products
-                // You might want to remove this filter or add season data to your products
                 return false;
             }
 
@@ -90,7 +86,7 @@ const Categories = () => {
         });
     }, [filters, allProducts]);
 
-    // Pagination logic
+    // Pagination
     const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
     const indexOfLastProduct = currentPage * productsPerPage;
     const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
@@ -99,7 +95,7 @@ const Categories = () => {
         indexOfLastProduct
     );
 
-    // Handlers for filter changes
+    // Filter handlers
     const toggleFilterNew = () => setFilters((f) => ({ ...f, new: !f.new }));
     const toggleFilterSale = () => setFilters((f) => ({ ...f, sale: !f.sale }));
 
@@ -113,29 +109,19 @@ const Categories = () => {
         });
     };
 
-    const toggleSeasonItem = (item) => {
-        setFilters((f) => {
-            const has = f.season.includes(item);
-            const newSeason = has
-                ? f.season.filter((s) => s !== item)
-                : [...f.season, item];
-            return { ...f, season: newSeason };
-        });
+    const onMinPriceChange = (e) => {
+        const val = Number(e.target.value);
+        setFilters((f) => ({
+            ...f,
+            priceRange: [Math.min(val, f.priceRange[1]), f.priceRange[1]],
+        }));
     };
 
     const onPriceChange = (e) => {
         const val = Number(e.target.value);
         setFilters((f) => ({
             ...f,
-            priceRange: [f.priceRange[0], val],
-        }));
-    };
-
-    const onMinPriceChange = (e) => {
-        const val = Number(e.target.value);
-        setFilters((f) => ({
-            ...f,
-            priceRange: [val, f.priceRange[1]],
+            priceRange: [f.priceRange[0], Math.max(val, f.priceRange[0])],
         }));
     };
 
@@ -154,7 +140,6 @@ const Categories = () => {
             new: false,
             sale: false,
             outerwear: [],
-            season: [],
             priceRange: [20, 380],
             sizes: [],
         });
@@ -170,63 +155,39 @@ const Categories = () => {
         setShowDetails(true);
     };
 
-    // Pagination handlers
+    // Pagination
     const nextPage = () => {
-        if (currentPage < totalPages) {
-            setCurrentPage(currentPage + 1);
-        }
+        if (currentPage < totalPages) setCurrentPage(currentPage + 1);
     };
 
     const prevPage = () => {
-        if (currentPage > 1) {
-            setCurrentPage(currentPage - 1);
-        }
+        if (currentPage > 1) setCurrentPage(currentPage - 1);
     };
 
     const goToPage = (page) => {
         setCurrentPage(page);
     };
 
-    // Simple star rating component
-    const renderStars = (rating = 4) => {
-        const stars = [];
-        for (let i = 1; i <= 5; i++) {
-            stars.push(
+    // Star rating
+    const renderStars = (rating = 4) => (
+        <div className="flex">
+            {[...Array(5)].map((_, i) => (
                 <span
                     key={i}
-                    className={
-                        i <= rating ? "text-yellow-400" : "text-gray-300"
-                    }
+                    className={i < rating ? "text-yellow-400" : "text-gray-300"}
                 >
                     ★
                 </span>
-            );
-        }
-        return <div className="flex">{stars}</div>;
-    };
-
-    // Temporary Link component since react-router-dom wasn't imported
-    const Link = ({ href, method, data, children, className }) => (
-        <a
-            href={href}
-            className={className}
-            onClick={(e) => {
-                e.preventDefault();
-                console.log("Navigating to:", href, "with data:", data);
-            }}
-        >
-            {children}
-        </a>
+            ))}
+        </div>
     );
 
+    // Pagination buttons
     const renderPaginationButtons = () => {
         const buttons = [];
         const maxVisiblePages = 5;
 
-        let startPage = Math.max(
-            1,
-            currentPage - Math.floor(maxVisiblePages / 2)
-        );
+        let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
         let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
 
         if (endPage - startPage + 1 < maxVisiblePages) {
@@ -248,14 +209,8 @@ const Categories = () => {
                 </button>
             );
         }
-
         return buttons;
     };
-
-    const categories = useMemo(() => {
-        const allCategories = allProducts.map((product) => product.category);
-        return [...new Set(allCategories)];
-    }, [allProducts]);
 
     return (
         <div className="min-h-screen bg-gray-50">
@@ -267,18 +222,13 @@ const Categories = () => {
                     alt="Products hero image"
                     className="w-full h-full object-cover"
                 />
-
-                {/* Dark Overlay */}
                 <div className="absolute inset-0 bg-black/40"></div>
-
-                {/* Text Content */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-white px-4">
                     <h1 className="text-5xl md:text-6xl font-bold text-center mb-4">
                         Our Products
                     </h1>
                     <p className="text-xl md:text-2xl text-center max-w-2xl mb-8">
-                        Discover premium quality products crafted with
-                        excellence
+                        Discover premium quality products crafted with excellence
                     </p>
                 </div>
             </div>
@@ -301,7 +251,7 @@ const Categories = () => {
                                     </button>
                                 </div>
 
-                                {/* New & Sale Filters */}
+                                {/* New & Sale */}
                                 <div className="p-4 border-b">
                                     <div className="space-y-3">
                                         <label className="flex items-center gap-2 cursor-pointer">
@@ -311,9 +261,7 @@ const Categories = () => {
                                                 onChange={toggleFilterNew}
                                                 className="w-4 h-4"
                                             />
-                                            <span className="text-sm">
-                                                New Arrivals
-                                            </span>
+                                            <span className="text-sm">New Arrivals</span>
                                         </label>
                                         <label className="flex items-center gap-2 cursor-pointer">
                                             <input
@@ -322,9 +270,7 @@ const Categories = () => {
                                                 onChange={toggleFilterSale}
                                                 className="w-4 h-4"
                                             />
-                                            <span className="text-sm">
-                                                On Sale
-                                            </span>
+                                            <span className="text-sm">On Sale</span>
                                         </label>
                                     </div>
                                 </div>
@@ -333,17 +279,13 @@ const Categories = () => {
                                 <div className="p-4 border-b">
                                     <div
                                         className="flex items-center justify-between mb-3 cursor-pointer"
-                                        onClick={() =>
-                                            toggleSection("outerwear")
-                                        }
+                                        onClick={() => toggleSection("outerwear")}
                                     >
                                         <h3 className="text-sm font-semibold text-gray-400 uppercase">
                                             Category
                                         </h3>
                                         <button className="text-xl font-bold select-none">
-                                            {expandedSections.outerwear
-                                                ? "−"
-                                                : "+"}
+                                            {expandedSections.outerwear ? "−" : "+"}
                                         </button>
                                     </div>
                                     {expandedSections.outerwear && (
@@ -355,68 +297,11 @@ const Categories = () => {
                                                 >
                                                     <input
                                                         type="checkbox"
-                                                        checked={filters.outerwear.includes(
-                                                            category
-                                                        )}
+                                                        checked={filters.outerwear.includes(category)}
                                                         className="w-4 h-4"
-                                                        onChange={() =>
-                                                            toggleOuterwearItem(
-                                                                category
-                                                            )
-                                                        }
+                                                        onChange={() => toggleOuterwearItem(category)}
                                                     />
-                                                    <span className="text-sm">
-                                                        {category}
-                                                    </span>
-                                                </label>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Season Filter */}
-                                <div className="p-4 border-b">
-                                    <div
-                                        className="flex items-center justify-between mb-3 cursor-pointer"
-                                        onClick={() => toggleSection("season")}
-                                    >
-                                        <h3 className="text-sm font-semibold text-gray-400 uppercase">
-                                            Season
-                                        </h3>
-                                        <button className="text-xl font-bold select-none">
-                                            {expandedSections.season
-                                                ? "−"
-                                                : "+"}
-                                        </button>
-                                    </div>
-                                    {expandedSections.season && (
-                                        <div className="space-y-2">
-                                            {[
-                                                "Spring",
-                                                "Summer",
-                                                "Autumn",
-                                                "Winter",
-                                                "Demi",
-                                            ].map((item) => (
-                                                <label
-                                                    key={item}
-                                                    className="flex items-center gap-2 cursor-pointer"
-                                                >
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={filters.season.includes(
-                                                            item
-                                                        )}
-                                                        className="w-4 h-4"
-                                                        onChange={() =>
-                                                            toggleSeasonItem(
-                                                                item
-                                                            )
-                                                        }
-                                                    />
-                                                    <span className="text-sm">
-                                                        {item}
-                                                    </span>
+                                                    <span className="text-sm">{category}</span>
                                                 </label>
                                             ))}
                                         </div>
@@ -443,9 +328,7 @@ const Categories = () => {
                                                     type="number"
                                                     min="20"
                                                     max="380"
-                                                    value={
-                                                        filters.priceRange[0]
-                                                    }
+                                                    value={filters.priceRange[0]}
                                                     onChange={onMinPriceChange}
                                                     className="w-20 px-2 py-1 border border-gray-300 rounded text-sm"
                                                 />
@@ -453,9 +336,7 @@ const Categories = () => {
                                                     type="number"
                                                     min="20"
                                                     max="380"
-                                                    value={
-                                                        filters.priceRange[1]
-                                                    }
+                                                    value={filters.priceRange[1]}
                                                     onChange={onPriceChange}
                                                     className="w-20 px-2 py-1 border border-gray-300 rounded text-sm"
                                                 />
@@ -469,12 +350,8 @@ const Categories = () => {
                                                 onChange={onPriceChange}
                                             />
                                             <div className="flex justify-between mt-2 text-sm">
-                                                <span>
-                                                    ${filters.priceRange[0]}
-                                                </span>
-                                                <span>
-                                                    ${filters.priceRange[1]}
-                                                </span>
+                                                <span>${filters.priceRange[0]}</span>
+                                                <span>${filters.priceRange[1]}</span>
                                             </div>
                                         </div>
                                     )}
@@ -498,13 +375,9 @@ const Categories = () => {
                                             {sizes.map((size) => (
                                                 <button
                                                     key={size}
-                                                    onClick={() =>
-                                                        toggleSize(size)
-                                                    }
+                                                    onClick={() => toggleSize(size)}
                                                     className={`py-2 px-3 border rounded text-sm font-medium ${
-                                                        filters.sizes.includes(
-                                                            size
-                                                        )
+                                                        filters.sizes.includes(size)
                                                             ? "bg-green-500 text-white border-green-500"
                                                             : "border-gray-300 hover:border-gray-400"
                                                     }`}
@@ -519,14 +392,13 @@ const Categories = () => {
                         )}
                     </div>
 
+                    {/* Product Grid Area */}
                     <div className="flex-1">
                         {/* Toolbar */}
                         <div className="bg-white rounded-lg shadow-sm p-4 mb-6 flex items-center justify-between flex-wrap gap-4">
                             <div className="flex items-center gap-4">
                                 <div className="flex items-center gap-2">
-                                    <label className="text-sm text-gray-600">
-                                        Sort by
-                                    </label>
+                                    <label className="text-sm text-gray-600">Sort by</label>
                                     <select className="border border-gray-300 rounded px-3 py-2 text-sm">
                                         <option>Default</option>
                                         <option>Price: Low to High</option>
@@ -537,24 +409,15 @@ const Categories = () => {
                                 </div>
                                 <div className="text-sm text-gray-600">
                                     Showing {indexOfFirstProduct + 1}-
-                                    {Math.min(
-                                        indexOfLastProduct,
-                                        filteredProducts.length
-                                    )}{" "}
-                                    of {filteredProducts.length} products
+                                    {Math.min(indexOfLastProduct, filteredProducts.length)} of {filteredProducts.length} products
                                 </div>
                             </div>
-
-                            <div className="flex items-center gap-2">
-                                <button
-                                    onClick={() => setShowFilters(!showFilters)}
-                                    className="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 text-sm"
-                                >
-                                    {showFilters
-                                        ? "Hide Filters"
-                                        : "Show Filters"}
-                                </button>
-                            </div>
+                            <button
+                                onClick={() => setShowFilters(!showFilters)}
+                                className="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 text-sm"
+                            >
+                                {showFilters ? "Hide Filters" : "Show Filters"}
+                            </button>
                         </div>
 
                         {/* Product Grid */}
@@ -565,50 +428,32 @@ const Categories = () => {
                                         key={product.id}
                                         className="bg-white rounded-lg overflow-hidden group relative border border-gray-200 hover:shadow-lg transition-shadow"
                                     >
-                                        {/* Product Link Wrapper */}
-                                        <Link
-                                            href={`/products`}
-                                            method="get"
-                                            data={{ product: product }}
-                                            className="block"
-                                        >
-                                            {/* Image Container */}
+                                        {/* Product Link */}
+                                        <Link href={`/products/${product.slug}`} className="block">
                                             <div className="relative bg-white h-72 flex items-center justify-center overflow-hidden">
                                                 <img
                                                     src={product.images[0]}
                                                     alt={product.name}
                                                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                                 />
-
-                                                {/* Discount Badge */}
                                                 {product.discount && (
                                                     <div className="absolute top-3 left-3 bg-black text-white px-2 py-1 text-xs font-semibold">
                                                         -{product.discount}%
                                                     </div>
                                                 )}
-
-                                                {/* New Tag - using isNew from your data */}
                                                 {product.isNew && (
                                                     <div className="absolute top-3 right-3 bg-red-500 text-white px-2 py-1 text-xs font-semibold">
                                                         NEW
                                                     </div>
                                                 )}
                                             </div>
-
-                                            {/* Product Info */}
-                                            <div className="p-4 items-center justify-center flex flex-col">
+                                            <div className="p-4 flex flex-col items-center">
                                                 <h3 className="text-sm font-medium text-gray-900 mb-2 h-10 line-clamp-2 text-center">
                                                     {product.name}
                                                 </h3>
-
-                                                {/* Rating */}
                                                 <div className="mb-2">
-                                                    {renderStars(
-                                                        product.rating
-                                                    )}
+                                                    {renderStars(product.rating)}
                                                 </div>
-
-                                                {/* Price */}
                                                 <div className="flex items-center gap-2">
                                                     {product.oldPrice && (
                                                         <span className="text-sm text-gray-500 line-through">
@@ -622,7 +467,7 @@ const Categories = () => {
                                             </div>
                                         </Link>
 
-                                        {/* Action Icons (Outside Link) */}
+                                        {/* Action Icons */}
                                         <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                             <button
                                                 className="bg-white p-2 rounded-full shadow-md hover:bg-gray-100"
@@ -671,16 +516,14 @@ const Categories = () => {
                                     disabled={currentPage === 1}
                                     className={`p-2 rounded-md transition-colors ${
                                         currentPage === 1
-                                            ? "bg-gray-600 text-gray-400 cursor-not-allowed"
+                                            ? "bg-gray-200 text-gray-400 cursor-not-allowed"
                                             : "bg-blue-600 text-white hover:bg-blue-700"
                                     }`}
                                 >
                                     <ChevronLeft className="w-5 h-5" />
                                 </button>
 
-                                <div className="flex gap-2">
-                                    {renderPaginationButtons()}
-                                </div>
+                                <div className="flex gap-2">{renderPaginationButtons()}</div>
 
                                 <button
                                     onClick={nextPage}
@@ -698,6 +541,8 @@ const Categories = () => {
                     </div>
                 </div>
             </div>
+
+            {/* Product Popup */}
             <ProductsPopup
                 product={selectedProduct}
                 showDetails={showDetails}

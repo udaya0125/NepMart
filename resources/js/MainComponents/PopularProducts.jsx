@@ -22,9 +22,11 @@ const PopularProducts = () => {
     const scroll = (direction) => {
         const container = document.getElementById("products-container");
         if (!container) return;
-        const scrollAmount = 320;
+        // Dynamically calculate card width
+        const card = container.firstElementChild;
+        const cardWidth = card ? card.offsetWidth + 24 : 320; // 24px gap
         container.scrollBy({
-            left: direction === "left" ? -scrollAmount : scrollAmount,
+            left: direction === "left" ? -cardWidth : cardWidth,
             behavior: "smooth",
         });
     };
@@ -53,14 +55,13 @@ const PopularProducts = () => {
         );
     };
 
+    // Ensure Tailwind line-clamp works (requires plugin)
     return (
         <div className="w-full max-w-7xl mx-auto px-4 py-12">
-            {/* Header */}
             <h2 className="text-4xl font-semibold text-center mb-8 text-gray-900">
                 Popular Products
             </h2>
 
-            {/* Tabs */}
             <div className="flex justify-center gap-8 mb-10">
                 {["Fashion", "Accessories", "Apparel"].map((tab) => (
                     <button
@@ -77,9 +78,7 @@ const PopularProducts = () => {
                 ))}
             </div>
 
-            {/* Products Carousel */}
             <div className="relative">
-                {/* Left Arrow */}
                 <button
                     onClick={() => scroll("left")}
                     className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 bg-white rounded-full p-2 shadow-lg hover:bg-gray-50 transition-all"
@@ -88,10 +87,9 @@ const PopularProducts = () => {
                     <ChevronLeft className="w-6 h-6 text-gray-700" />
                 </button>
 
-                {/* Scrollable Container */}
                 <div
                     id="products-container"
-                    className="flex gap-6 overflow-x-auto scroll-smooth hide-scrollbar pb-4"
+                    className="flex gap-6 overflow-x-auto scroll-smooth pb-4 hide-scrollbar"
                     style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
                 >
                     {activeProducts.length > 0 ? (
@@ -100,50 +98,38 @@ const PopularProducts = () => {
                                 key={product.id}
                                 className="flex-shrink-0 w-72 bg-gray-50 rounded-lg overflow-hidden group relative"
                             >
-                                {/* Product Link Wrapper */}
+                                {/* Navigate to product page on card click */}
                                 <Link
                                     href={`/products/${product.slug}`}
                                     method="get"
-                                    data={{ product: product }}
                                     className="block"
                                 >
-                                    {/* Image Container */}
                                     <div className="relative bg-white h-72 flex items-center justify-center overflow-hidden">
                                         <img
                                             src={product.images[0]}
                                             alt={product.name}
                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                         />
-
-                                        {/* Discount Badge */}
                                         {product.discount && (
                                             <div className="absolute top-3 left-3 bg-black text-white px-2 py-1 text-xs font-semibold">
                                                 -{product.discount}%
                                             </div>
                                         )}
                                     </div>
-
-                                    {/* Product Info */}
-                                    <div className="p-4 items-center justify-center flex flex-col">
+                                    <div className="p-4 flex flex-col items-center">
                                         <h3 className="text-sm font-medium text-gray-900 mb-2 h-10 line-clamp-2">
                                             {product.name}
                                         </h3>
-
-                                        {/* Rating */}
                                         <div className="mb-2">
                                             {renderStars(product.rating)}
                                         </div>
-
-                                        {/* Price */}
                                         <div className="flex items-center gap-2">
                                             <span className="text-lg font-semibold text-gray-900">
                                                 ${product.price}
                                             </span>
                                             {product.priceMax && (
                                                 <>
-                                                    <span className="text-gray-400">
-                                                        –
-                                                    </span>
+                                                    <span className="text-gray-400">–</span>
                                                     <span className="text-lg font-semibold text-gray-900">
                                                         ${product.priceMax}
                                                     </span>
@@ -153,7 +139,7 @@ const PopularProducts = () => {
                                     </div>
                                 </Link>
 
-                                {/* Action Icons (Outside Link) */}
+                                {/* Overlay actions */}
                                 <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                     <button
                                         className="bg-white p-2 rounded-full shadow-md hover:bg-gray-100"
@@ -194,7 +180,6 @@ const PopularProducts = () => {
                     )}
                 </div>
 
-                {/* Right Arrow */}
                 <button
                     onClick={() => scroll("right")}
                     className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 bg-white rounded-full p-2 shadow-lg hover:bg-gray-50 transition-all"
@@ -204,7 +189,6 @@ const PopularProducts = () => {
                 </button>
             </div>
 
-            {/* Products Popup */}
             {showDetails && selectedProduct && (
                 <ProductsPopup
                     product={selectedProduct}
@@ -212,18 +196,6 @@ const PopularProducts = () => {
                     setShowDetails={setShowDetails}
                 />
             )}
-
-            <style jsx>{`
-                .hide-scrollbar::-webkit-scrollbar {
-                    display: none;
-                }
-                .line-clamp-2 {
-                    display: -webkit-box;
-                    -webkit-line-clamp: 2;
-                    -webkit-box-orient: vertical;
-                    overflow: hidden;
-                }
-            `}</style>
         </div>
     );
 };
